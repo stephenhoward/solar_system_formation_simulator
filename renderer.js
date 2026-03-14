@@ -88,6 +88,13 @@ function drawSimulation() {
       pColor = lerpColor(midColor, fastColor, (t - 0.5) * 2);
     }
 
+    // Collision flash: blend toward red, fading out over 12 frames
+    if (p.flashTimer > 0) {
+      let flashT = p.flashTimer / 12;
+      pColor = lerpColor(pColor, color(255, 60, 40), flashT);
+      p.flashTimer--;
+    }
+
     // --- Trails (both panels) ---
     const trailLen = p.trail.length;
     for (let i = 0; i < trailLen; i++) {

@@ -12,6 +12,7 @@ class Particle {
     this.radius = map(mass, 0.5, 5, 1.5, 4);  // visual radius scales with mass
     this.trail = [];  // last N positions for faint trail effect
     this.maxTrail = 8;
+    this.flashTimer = 0;  // counts down from N after a collision (red flash)
   }
 
   updateTrail() {

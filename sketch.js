@@ -14,12 +14,19 @@ let currentFlatness = 0.75;
 let particleCount = 200;
 let spinStrength = 0;
 
+// Active values — captured at reset, used during simulation.
+// Sliders set the "pending" values; these hold the "running" values.
+let activeParticleCount = 200;
+let activeStarMass = 2000;
+let activeSpinStrength = 0;
+let activeSimulationSpeed = 1.0;
+
 function setup() {
   createCanvas(1100, 550);
 
-  star = { x: 0, y: 0, z: 0, mass: 2000 };
+  star = { x: 0, y: 0, z: 0, mass: activeStarMass };
 
-  particles = initializeCloud(particleCount, 200, spinStrength, star.mass);
+  particles = initializeCloud(activeParticleCount, 200, activeSpinStrength, star.mass);
 
   setupUI();
 }
@@ -29,7 +36,8 @@ function draw() {
 
   if (!isPaused) {
     // Compute dt with cap so dt never exceeds 1.5
-    let dt = 0.5 * simulationSpeed;
+    // Use activeSimulationSpeed — slider changes are pending until reset
+    let dt = 0.5 * activeSimulationSpeed;
     if (dt > 1.5) dt = 1.5;
 
     // Apply gravity and integrate each particle
@@ -68,6 +76,13 @@ function draw() {
     });
 
     // Collision detection — O(N²), iterate backwards to safely splice
+    // Two outcomes based on relative speed:
+    //   Low relative speed  → merge (student's applyCollision)
+    //   High relative speed → damped bounce (lose energy, deflect)
+    const COLLISION_DIST = 15;
+    const MERGE_SPEED = 3.0;       // relative speed below this → merge
+    const RESTITUTION = 0.4;       // bounce keeps 40% of relative velocity
+
     if (collisionsEnabled) {
       for (let i = particles.length - 1; i >= 0; i--) {
         for (let j = i - 1; j >= 0; j--) {
@@ -79,12 +94,53 @@ function draw() {
           let dz = p1.z - p2.z;
           let dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
 
-          if (dist < 15) {
-            applyCollision(p1, p2);
-            // Remove p2 (the lower index particle); p1 survives with merged state
-            particles.splice(j, 1);
-            // Adjust i since the array shifted
-            i--;
+          if (dist < COLLISION_DIST) {
+            // Relative velocity
+            let rvx = p1.vx - p2.vx;
+            let rvy = p1.vy - p2.vy;
+            let rvz = p1.vz - p2.vz;
+            let relSpeed = Math.sqrt(rvx * rvx + rvy * rvy + rvz * rvz);
+
+            if (relSpeed < MERGE_SPEED) {
+              // Slow approach → merge (student's function)
+              applyCollision(p1, p2);
+              p1.flashTimer = 12;
+              particles.splice(j, 1);
+              i--;
+            } else {
+              // Fast approach → damped bounce along collision normal
+              let nx = dx / dist;
+              let ny = dy / dist;
+              let nz = dz / dist;
+
+              // Relative velocity along collision normal
+              let vnRel = rvx * nx + rvy * ny + rvz * nz;
+
+              // Only bounce if particles are approaching (vnRel < 0 means closing)
+              if (vnRel < 0) {
+                let totalMass = p1.mass + p2.mass;
+                let impulse = -(1 + RESTITUTION) * vnRel / totalMass;
+
+                p1.vx += impulse * p2.mass * nx;
+                p1.vy += impulse * p2.mass * ny;
+                p1.vz += impulse * p2.mass * nz;
+                p2.vx -= impulse * p1.mass * nx;
+                p2.vy -= impulse * p1.mass * ny;
+                p2.vz -= impulse * p1.mass * nz;
+
+                // Nudge apart so they don't re-collide next frame
+                let overlap = COLLISION_DIST - dist;
+                p1.x += nx * overlap * 0.5;
+                p1.y += ny * overlap * 0.5;
+                p1.z += nz * overlap * 0.5;
+                p2.x -= nx * overlap * 0.5;
+                p2.y -= ny * overlap * 0.5;
+                p2.z -= nz * overlap * 0.5;
+
+                p1.flashTimer = 8;
+                p2.flashTimer = 8;
+              }
+            }
             break;
           }
         }
@@ -103,7 +159,13 @@ function draw() {
 }
 
 function resetSimulation() {
-  star = { x: 0, y: 0, z: 0, mass: star.mass };
-  particles = initializeCloud(particleCount, 200, spinStrength, star.mass);
+  // Capture current slider values as the active values for this run
+  activeParticleCount = sliderParticleCount.value();
+  activeStarMass = sliderStarMass.value();
+  activeSpinStrength = parseFloat(sliderSpin.value());
+  activeSimulationSpeed = parseFloat(sliderSpeed.value());
+
+  star = { x: 0, y: 0, z: 0, mass: activeStarMass };
+  particles = initializeCloud(activeParticleCount, 200, activeSpinStrength, star.mass);
   elapsedTime = 0;
 }

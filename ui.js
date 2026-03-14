@@ -138,13 +138,10 @@ function setupUI() {
   btnReset.mouseOver(() => btnReset.style('background', '#2e2e5a'));
   btnReset.mouseOut(() => btnReset.style('background', '#1e1e3a'));
   btnReset.mousePressed(() => {
-    if (!simulationStarted) {
-      simulationStarted = true;
-      isPaused = false;
-      btnReset.html('Reset');
-    } else {
-      if (typeof resetSimulation === 'function') resetSimulation();
-    }
+    resetSimulation();
+    isPaused = false;
+    simulationStarted = true;
+    btnReset.html('Reset');
   });
   btnReset.parent(controlsRow);
 
@@ -195,32 +192,39 @@ function setupUI() {
   spanElapsedTime.parent(readoutRow);
 }
 
+// ── Pending indicator helper ──────────────────────────────────────────────────
+// Returns a styled HTML suffix when the slider value differs from the active
+// (running) value. Otherwise returns an empty string.
+
+function pendingHint(sliderVal, activeVal) {
+  if (sliderVal !== activeVal) {
+    return ' <span style="color:#ffcc44;font-size:10px">→ pending</span>';
+  }
+  return '';
+}
+
 // ── drawUI ────────────────────────────────────────────────────────────────────
 
 function drawUI() {
-  // ── Read sliders and update globals ───────────────────────────────────────
+  // ── Read sliders — values are NOT applied until Reset ────────────────────
 
-  // Particle count (display only; only applied on reset via global)
+  // Particle count — pending until reset
   let countVal = sliderParticleCount.value();
-  particleCount = countVal;
-  labelParticleCount.html('Particles: ' + countVal);
+  labelParticleCount.html('Particles: ' + countVal + pendingHint(countVal, activeParticleCount));
 
-  // Star mass — live update
+  // Star mass — pending until reset
   let massVal = sliderStarMass.value();
-  star.mass = massVal;
-  labelStarMass.html('Star Mass: ' + massVal);
+  labelStarMass.html('Star Mass: ' + massVal + pendingHint(massVal, activeStarMass));
 
-  // Spin (display only; applied on reset via global)
+  // Spin — pending until reset
   let spinVal = parseFloat(sliderSpin.value());
-  spinStrength = spinVal;
-  labelSpin.html('Spin: ' + spinVal.toFixed(1));
+  labelSpin.html('Spin: ' + spinVal.toFixed(1) + pendingHint(parseFloat(spinVal.toFixed(1)), parseFloat(activeSpinStrength.toFixed(1))));
 
-  // Speed — live update
+  // Speed — pending until reset
   let speedVal = parseFloat(sliderSpeed.value());
-  simulationSpeed = speedVal;
-  labelSpeed.html('Speed: ' + speedVal.toFixed(1));
+  labelSpeed.html('Speed: ' + speedVal.toFixed(1) + pendingHint(parseFloat(speedVal.toFixed(1)), parseFloat(activeSimulationSpeed.toFixed(1))));
 
-  // Collisions checkbox — live update
+  // Collisions checkbox — live update (not a slider, stays immediate)
   let collisionsOn = checkboxCollisions.checked();
   collisionsEnabled = collisionsOn;
 
@@ -233,11 +237,11 @@ function drawUI() {
     divCollisionGroup.style('box-shadow', 'none');
   }
 
-  // ── Stage indicator ────────────────────────────────────────────────────────
+  // ── Stage indicator (based on active/running values) ───────────────────────
   if (collisionsEnabled) {
     divStageIndicator.html('Stage 3: Add Collisions — Now watch what happens!');
     divStageIndicator.style('color', '#88ffbb');
-  } else if (spinVal > 0) {
+  } else if (activeSpinStrength > 0) {
     divStageIndicator.html('Stage 2: Gravity + Rotation — Does the cloud flatten?');
     divStageIndicator.style('color', '#aaddff');
   } else {
