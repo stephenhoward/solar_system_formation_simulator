@@ -17,8 +17,6 @@ let labelSpin;
 let labelSpeed;
 
 // Readout references
-let spanFlatnessValue;
-let divFlatnessFill;
 let spanParticlesRemaining;
 let spanElapsedTime;
 
@@ -154,35 +152,6 @@ function setupUI() {
   readoutRow.style('margin-top', '10px');
   readoutRow.parent(wrapper);
 
-  // Flatness bar
-  let flatnessGroup = createDiv('');
-  flatnessGroup.style('display', 'flex');
-  flatnessGroup.style('align-items', 'center');
-  flatnessGroup.style('gap', '8px');
-  flatnessGroup.parent(readoutRow);
-
-  spanFlatnessValue = makeLabel('Flatness: —');
-  spanFlatnessValue.parent(flatnessGroup);
-
-  // Bar track
-  let divFlatnessBg = createDiv('');
-  divFlatnessBg.style('width', '160px');
-  divFlatnessBg.style('height', '10px');
-  divFlatnessBg.style('background', '#333');
-  divFlatnessBg.style('border-radius', '3px');
-  divFlatnessBg.style('overflow', 'hidden');
-  divFlatnessBg.style('position', 'relative');
-  divFlatnessBg.parent(flatnessGroup);
-
-  // Bar fill
-  divFlatnessFill = createDiv('');
-  divFlatnessFill.style('height', '100%');
-  divFlatnessFill.style('width', '0%');
-  divFlatnessFill.style('background', '#ff4444');
-  divFlatnessFill.style('border-radius', '3px');
-  divFlatnessFill.style('transition', 'width 0.1s, background-color 0.3s');
-  divFlatnessFill.parent(divFlatnessBg);
-
   // Particles remaining readout
   spanParticlesRemaining = makeLabel('Particles: 0');
   spanParticlesRemaining.parent(readoutRow);
@@ -247,31 +216,6 @@ function drawUI() {
   } else {
     divStageIndicator.html('Stage 1: Pure Gravity — Watch particles fall inward');
     divStageIndicator.style('color', '#e0e0ff');
-  }
-
-  // ── Flatness readout ───────────────────────────────────────────────────────
-  if (typeof particles !== 'undefined' && particles.length >= 20) {
-    let f = typeof currentFlatness !== 'undefined' ? currentFlatness : 0;
-    // Clamp to [0, 1] for display
-    let fClamped = Math.max(0, Math.min(1, f));
-    let pct = (fClamped * 100).toFixed(0);
-
-    spanFlatnessValue.html('Flatness: ' + fClamped.toFixed(2));
-    divFlatnessFill.style('width', pct + '%');
-
-    // Color: green < 0.2, yellow 0.2-0.5, red > 0.5
-    let fillColor;
-    if (fClamped < 0.2) {
-      fillColor = '#44cc66';
-    } else if (fClamped < 0.5) {
-      fillColor = '#ddbb22';
-    } else {
-      fillColor = '#ff4444';
-    }
-    divFlatnessFill.style('background-color', fillColor);
-  } else {
-    spanFlatnessValue.html('Flatness: —');
-    divFlatnessFill.style('width', '0%');
   }
 
   // ── Particles remaining readout ────────────────────────────────────────────

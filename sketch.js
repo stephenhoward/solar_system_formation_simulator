@@ -10,6 +10,12 @@ let simulationStarted = false;
 let elapsedTime = 0;
 let currentFlatness = 0.75;
 
+// Flatness graph — rolling sample buffer
+let flatnessSamples = [];
+let flatnessSampleCounter = 0;
+let flatnessSampleInterval = 5;   // sample every N frames
+let flatnessSampleMax = 200;      // keep last N samples
+
 // UI-controlled parameters with sensible defaults
 let particleCount = 200;
 let spinStrength = 0;
@@ -150,6 +156,16 @@ function draw() {
     // Update flatness metric
     currentFlatness = measureFlatness(particles);
 
+    // Sample flatness for the graph
+    flatnessSampleCounter++;
+    if (flatnessSampleCounter >= flatnessSampleInterval) {
+      flatnessSampleCounter = 0;
+      flatnessSamples.push(currentFlatness);
+      if (flatnessSamples.length > flatnessSampleMax) {
+        flatnessSamples.shift();
+      }
+    }
+
     elapsedTime++;
   }
 
@@ -168,4 +184,6 @@ function resetSimulation() {
   star = { x: 0, y: 0, z: 0, mass: activeStarMass };
   particles = initializeCloud(activeParticleCount, 200, activeSpinStrength, star.mass);
   elapsedTime = 0;
+  flatnessSamples = [];
+  flatnessSampleCounter = 0;
 }

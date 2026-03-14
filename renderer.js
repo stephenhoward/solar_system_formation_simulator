@@ -154,11 +154,116 @@ function drawSimulation() {
 
   text('SIDE VIEW (edge-on)', LEFT_CX,  20);
   text('TOP VIEW (face-on)',  RIGHT_CX, 20);
+
+  // ------------------------------------------------------------------
+  // 9. Flatness line graph overlay (bottom-left)
+  // ------------------------------------------------------------------
+  drawFlatnessGraph();
 }
 
 // ---------------------------------------------------------------------------
 // Internal helper: draw the star glow + core centred at (cx, cy)
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// drawFlatnessGraph()
+// Renders a rolling line graph of flatness samples in the bottom-left corner.
+// Y-axis: 0 (flat disk) at bottom → 0.75 (sphere) at top.
+// ---------------------------------------------------------------------------
+function drawFlatnessGraph() {
+  const GX = 14;          // graph left edge x
+  const GY = 475;         // graph top edge y
+  const GW = 220;         // graph width
+  const GH = 60;          // graph height
+  const Y_MAX = 0.75;     // max flatness value on y-axis
+
+  // Semi-transparent background
+  noStroke();
+  fill(10, 10, 20, 180);
+  rect(GX - 4, GY - 16, GW + 8, GH + 24, 4);
+
+  // Title
+  fill(180, 180, 200);
+  noStroke();
+  textSize(10);
+  textAlign(LEFT, BOTTOM);
+  let fLabel = (typeof currentFlatness !== 'undefined' && typeof particles !== 'undefined' && particles.length >= 20)
+    ? currentFlatness.toFixed(2)
+    : '—';
+  text('Flatness: ' + fLabel, GX, GY - 3);
+
+  // Y-axis reference lines and labels
+  textSize(8);
+  textAlign(RIGHT, CENTER);
+  fill(100, 100, 120);
+
+  // 0.75 line (top)
+  stroke(60, 60, 80);
+  strokeWeight(0.5);
+  line(GX, GY, GX + GW, GY);
+  noStroke();
+  text('0.75', GX - 3, GY);
+
+  // 0 line (bottom)
+  stroke(60, 60, 80);
+  strokeWeight(0.5);
+  line(GX, GY + GH, GX + GW, GY + GH);
+  noStroke();
+  text('0', GX - 3, GY + GH);
+
+  // Mid line (0.375) — subtle
+  let midY = GY + GH * 0.5;
+  stroke(40, 40, 60);
+  strokeWeight(0.5);
+  line(GX, midY, GX + GW, midY);
+  noStroke();
+
+  // Draw the line graph as individual segments for per-segment color
+  if (flatnessSamples.length < 2) return;
+
+  noFill();
+  strokeWeight(1.5);
+
+  for (let i = 1; i < flatnessSamples.length; i++) {
+    let x0 = GX + ((i - 1) / (flatnessSampleMax - 1)) * GW;
+    let x1 = GX + (i / (flatnessSampleMax - 1)) * GW;
+    let v0 = Math.min(flatnessSamples[i - 1], Y_MAX);
+    let v1 = Math.min(flatnessSamples[i], Y_MAX);
+    let y0 = GY + GH - (v0 / Y_MAX) * GH;
+    let y1 = GY + GH - (v1 / Y_MAX) * GH;
+
+    // Color based on the endpoint value
+    let t = v1 / Y_MAX;
+    let r, g, b;
+    if (t < 0.33) {
+      r = lerp(68, 220, t * 3);
+      g = lerp(200, 187, t * 3);
+      b = lerp(100, 34, t * 3);
+    } else if (t < 0.67) {
+      let u = (t - 0.33) * 3;
+      r = lerp(220, 255, u);
+      g = lerp(187, 68, u);
+      b = lerp(34, 68, u);
+    } else {
+      r = 255;
+      g = lerp(68, 40, (t - 0.67) * 3);
+      b = lerp(68, 40, (t - 0.67) * 3);
+    }
+
+    stroke(r, g, b, 200);
+    line(x0, y0, x1, y1);
+  }
+
+  // Draw a dot at the most recent value
+  if (flatnessSamples.length > 0) {
+    let lastVal = Math.min(flatnessSamples[flatnessSamples.length - 1], Y_MAX);
+    let lastX = GX + ((flatnessSamples.length - 1) / (flatnessSampleMax - 1)) * GW;
+    let lastY = GY + GH - (lastVal / Y_MAX) * GH;
+    noStroke();
+    fill(255, 255, 255, 200);
+    ellipse(lastX, lastY, 5, 5);
+  }
+}
+
 function _drawStar(cx, cy) {
   noStroke();
 
