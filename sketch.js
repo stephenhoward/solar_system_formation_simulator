@@ -16,6 +16,10 @@ let flatnessSampleCounter = 0;
 let flatnessSampleInterval = 5;   // sample every N frames
 let flatnessSampleMax = 200;      // keep last N samples
 
+// Progressive reveal — which physics functions has the student implemented?
+let implementedFunctions = { gravity: false, cloud: false, flatness: false, collision: false };
+let showFlatnessGraph = false;
+
 // UI-controlled parameters with sensible defaults
 let particleCount = 200;
 let spinStrength = 0;
@@ -25,7 +29,45 @@ let spinStrength = 0;
 let activeParticleCount = 200;
 let activeStarMass = 2000;
 let activeSpinStrength = 0;
-let activeSimulationSpeed = 1.0;
+
+// ── Detection: probe each physics function to see if student implemented it ──
+
+function _detectGravity() {
+  let p = { x: 100, y: 0, z: 0, mass: 1 };
+  let s = { x: 0, y: 0, z: 0, mass: 2000 };
+  let f = calculateGravity(p, s);
+  return (f.fx !== 0 || f.fy !== 0 || f.fz !== 0);
+}
+
+function _detectCloud() {
+  let ps = initializeCloud(5, 200, 1.0, 2000);
+  return ps.some(p => p.vx !== 0 || p.vy !== 0 || p.vz !== 0);
+}
+
+function _detectFlatness() {
+  let flat = [], tall = [];
+  for (let i = 0; i < 10; i++) {
+    flat.push({ x: (i + 1) * 20, y: 0, z: 0 });
+    tall.push({ x: 10, y: 0, z: (i - 5) * 40 });
+  }
+  return measureFlatness(flat) !== measureFlatness(tall);
+}
+
+function _detectCollision() {
+  let p1 = new Particle(0, 0, 0, 10, 0, 0, 1);
+  let p2 = new Particle(1, 0, 0, -10, 0, 0, 2);
+  let origMass = p1.mass;
+  applyCollision(p1, p2);
+  return (p1.mass !== origMass);
+}
+
+function detectImplementations() {
+  implementedFunctions.gravity = _detectGravity();
+  implementedFunctions.cloud = _detectCloud();
+  implementedFunctions.flatness = _detectFlatness();
+  implementedFunctions.collision = _detectCollision();
+  showFlatnessGraph = implementedFunctions.flatness;
+}
 
 function setup() {
   createCanvas(1100, 550);
@@ -35,6 +77,8 @@ function setup() {
   particles = initializeCloud(activeParticleCount, 200, activeSpinStrength, star.mass);
 
   setupUI();
+  detectImplementations();
+  updateUIVisibility();
 }
 
 function draw() {
@@ -42,8 +86,7 @@ function draw() {
 
   if (!isPaused) {
     // Compute dt with cap so dt never exceeds 1.5
-    // Use activeSimulationSpeed — slider changes are pending until reset
-    let dt = 0.5 * activeSimulationSpeed;
+    let dt = 0.5 * simulationSpeed;
     if (dt > 1.5) dt = 1.5;
 
     // Apply gravity and integrate each particle
@@ -175,11 +218,14 @@ function draw() {
 }
 
 function resetSimulation() {
+  // Re-detect which physics functions are implemented
+  detectImplementations();
+  updateUIVisibility();
+
   // Capture current slider values as the active values for this run
   activeParticleCount = sliderParticleCount.value();
   activeStarMass = sliderStarMass.value();
   activeSpinStrength = parseFloat(sliderSpin.value());
-  activeSimulationSpeed = parseFloat(sliderSpeed.value());
 
   star = { x: 0, y: 0, z: 0, mass: activeStarMass };
   particles = initializeCloud(activeParticleCount, 200, activeSpinStrength, star.mass);

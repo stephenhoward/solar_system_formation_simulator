@@ -1,12 +1,11 @@
 // ui.js — p5 DOM controls and readout displays for the solar system simulation
 // Loaded after particle.js, physics.js; before renderer.js, sketch.js.
-// Defines two globals used by sketch.js: setupUI() and drawUI().
+// Defines three globals used by sketch.js: setupUI(), drawUI(), updateUIVisibility().
 
 // Control element references
 let sliderParticleCount;
 let sliderStarMass;
 let sliderSpin;
-let sliderSpeed;
 let checkboxCollisions;
 let btnReset;
 
@@ -14,13 +13,11 @@ let btnReset;
 let labelParticleCount;
 let labelStarMass;
 let labelSpin;
-let labelSpeed;
 
 // Pending indicator spans (positioned below each control group)
 let pendingParticleCount;
 let pendingStarMass;
 let pendingSpin;
-let pendingSpeed;
 
 // Readout references
 let spanParticlesRemaining;
@@ -31,6 +28,10 @@ let divCollisionGroup;
 
 // Stage indicator element
 let divStageIndicator;
+
+// Control group containers — used by updateUIVisibility()
+let groupStarMass;
+let groupSpin;
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -78,7 +79,7 @@ function setupUI() {
   wrapper.style('box-sizing', 'border-box');
 
   // ── Stage indicator ────────────────────────────────────────────────────────
-  divStageIndicator = createDiv('Stage 1: Pure Gravity — Watch particles fall inward');
+  divStageIndicator = createDiv('Step 1: Implement calculateGravity in physics.js');
   divStageIndicator.style('font-family', "'Courier New', Courier, monospace");
   divStageIndicator.style('font-size', '14px');
   divStageIndicator.style('color', '#e0e0ff');
@@ -94,7 +95,7 @@ function setupUI() {
   controlsRow.style('gap', '18px');
   controlsRow.parent(wrapper);
 
-  // Particle Count
+  // Particle Count — always visible
   labelParticleCount = makeLabel('Particles: 200');
   sliderParticleCount = createSlider(50, 400, 200, 1);
   sliderParticleCount.style('width', '110px');
@@ -103,7 +104,7 @@ function setupUI() {
   pendingParticleCount = pcGroup.pending;
   pcGroup.group.parent(controlsRow);
 
-  // Star Mass
+  // Star Mass — hidden until calculateGravity is implemented
   labelStarMass = makeLabel('Star Mass: 2000');
   sliderStarMass = createSlider(500, 5000, 2000, 100);
   sliderStarMass.style('width', '110px');
@@ -111,8 +112,10 @@ function setupUI() {
   let smGroup = makeControlGroup(labelStarMass, sliderStarMass);
   pendingStarMass = smGroup.pending;
   smGroup.group.parent(controlsRow);
+  groupStarMass = smGroup.group;
+  groupStarMass.style('display', 'none');
 
-  // Initial Spin
+  // Initial Spin — hidden until initializeCloud is implemented
   labelSpin = makeLabel('Spin: 0.0');
   sliderSpin = createSlider(0, 2.0, 0, 0.1);
   sliderSpin.style('width', '100px');
@@ -120,19 +123,12 @@ function setupUI() {
   let spGroup = makeControlGroup(labelSpin, sliderSpin);
   pendingSpin = spGroup.pending;
   spGroup.group.parent(controlsRow);
+  groupSpin = spGroup.group;
+  groupSpin.style('display', 'none');
 
-  // Speed
-  labelSpeed = makeLabel('Speed: 1.0');
-  sliderSpeed = createSlider(0.1, 3.0, 1.0, 0.1);
-  sliderSpeed.style('width', '100px');
-  sliderSpeed.style('cursor', 'pointer');
-  let sdGroup = makeControlGroup(labelSpeed, sliderSpeed);
-  pendingSpeed = sdGroup.pending;
-  sdGroup.group.parent(controlsRow);
-
-  // Collisions checkbox — grouped with label
+  // Collisions checkbox — hidden until applyCollision is implemented
   divCollisionGroup = createDiv('');
-  divCollisionGroup.style('display', 'flex');
+  divCollisionGroup.style('display', 'none');
   divCollisionGroup.style('align-items', 'center');
   divCollisionGroup.style('gap', '6px');
   divCollisionGroup.style('padding', '4px 8px');
@@ -151,7 +147,7 @@ function setupUI() {
 
   divCollisionGroup.parent(controlsRow);
 
-  // Start / Reset button
+  // Start / Reset button — always visible
   btnReset = createButton('Start');
   btnReset.style('font-family', "'Courier New', Courier, monospace");
   btnReset.style('font-size', '12px');
@@ -189,6 +185,21 @@ function setupUI() {
   spanElapsedTime.parent(readoutRow);
 }
 
+// ── updateUIVisibility ───────────────────────────────────────────────────────
+// Show/hide controls based on which physics functions have been implemented.
+
+function updateUIVisibility() {
+  groupStarMass.style('display', implementedFunctions.gravity ? 'flex' : 'none');
+  groupSpin.style('display', implementedFunctions.cloud ? 'flex' : 'none');
+  divCollisionGroup.style('display', implementedFunctions.collision ? 'flex' : 'none');
+
+  // If collisions aren't implemented, ensure the checkbox stays unchecked
+  if (!implementedFunctions.collision) {
+    checkboxCollisions.checked(false);
+    collisionsEnabled = false;
+  }
+}
+
 // ── drawUI ────────────────────────────────────────────────────────────────────
 
 function drawUI() {
@@ -199,36 +210,59 @@ function drawUI() {
   labelParticleCount.html('Particles: ' + countVal);
   pendingParticleCount.html(countVal !== activeParticleCount ? '→ pending' : '');
 
-  // Star mass — pending until reset
-  let massVal = sliderStarMass.value();
-  labelStarMass.html('Star Mass: ' + massVal);
-  pendingStarMass.html(massVal !== activeStarMass ? '→ pending' : '');
-
-  // Spin — pending until reset
-  let spinVal = parseFloat(sliderSpin.value());
-  labelSpin.html('Spin: ' + spinVal.toFixed(1));
-  pendingSpin.html(parseFloat(spinVal.toFixed(1)) !== parseFloat(activeSpinStrength.toFixed(1)) ? '→ pending' : '');
-
-  // Speed — pending until reset
-  let speedVal = parseFloat(sliderSpeed.value());
-  labelSpeed.html('Speed: ' + speedVal.toFixed(1));
-  pendingSpeed.html(parseFloat(speedVal.toFixed(1)) !== parseFloat(activeSimulationSpeed.toFixed(1)) ? '→ pending' : '');
-
-  // Collisions checkbox — live update (not a slider, stays immediate)
-  let collisionsOn = checkboxCollisions.checked();
-  collisionsEnabled = collisionsOn;
-
-  // Style the collision group to give green glow when active
-  if (collisionsOn) {
-    divCollisionGroup.style('border-color', '#44ff88');
-    divCollisionGroup.style('box-shadow', '0 0 8px #44ff8866');
-  } else {
-    divCollisionGroup.style('border-color', '#444');
-    divCollisionGroup.style('box-shadow', 'none');
+  // Star mass — pending until reset (only update if visible)
+  if (implementedFunctions.gravity) {
+    let massVal = sliderStarMass.value();
+    labelStarMass.html('Star Mass: ' + massVal);
+    pendingStarMass.html(massVal !== activeStarMass ? '→ pending' : '');
   }
 
-  // ── Stage indicator (based on active/running values) ───────────────────────
-  if (collisionsEnabled) {
+  // Spin — pending until reset (only update if visible)
+  if (implementedFunctions.cloud) {
+    let spinVal = parseFloat(sliderSpin.value());
+    labelSpin.html('Spin: ' + spinVal.toFixed(1));
+    pendingSpin.html(parseFloat(spinVal.toFixed(1)) !== parseFloat(activeSpinStrength.toFixed(1)) ? '→ pending' : '');
+  }
+
+  // Collisions checkbox — live update (not a slider, stays immediate)
+  if (implementedFunctions.collision) {
+    let collisionsOn = checkboxCollisions.checked();
+    collisionsEnabled = collisionsOn;
+
+    // Style the collision group to give green glow when active
+    if (collisionsOn) {
+      divCollisionGroup.style('border-color', '#44ff88');
+      divCollisionGroup.style('box-shadow', '0 0 8px #44ff8866');
+    } else {
+      divCollisionGroup.style('border-color', '#444');
+      divCollisionGroup.style('box-shadow', 'none');
+    }
+  }
+
+  // ── Stage indicator ─────────────────────────────────────────────────────
+  if (!implementedFunctions.gravity) {
+    divStageIndicator.html('Step 1: Implement calculateGravity in physics.js');
+    divStageIndicator.style('color', '#e0e0ff');
+  } else if (!implementedFunctions.cloud) {
+    divStageIndicator.html('Stage 1: Pure Gravity — Watch particles fall inward');
+    divStageIndicator.style('color', '#e0e0ff');
+  } else if (!implementedFunctions.flatness) {
+    if (activeSpinStrength > 0) {
+      divStageIndicator.html('Stage 2: Gravity + Rotation — Next: implement measureFlatness');
+      divStageIndicator.style('color', '#aaddff');
+    } else {
+      divStageIndicator.html('Stage 1: Pure Gravity — Try adding spin!');
+      divStageIndicator.style('color', '#e0e0ff');
+    }
+  } else if (!implementedFunctions.collision) {
+    if (activeSpinStrength > 0) {
+      divStageIndicator.html('Stage 2: Gravity + Rotation — Next: implement applyCollision');
+      divStageIndicator.style('color', '#aaddff');
+    } else {
+      divStageIndicator.html('Stage 1: Pure Gravity — Try adding spin!');
+      divStageIndicator.style('color', '#e0e0ff');
+    }
+  } else if (collisionsEnabled) {
     divStageIndicator.html('Stage 3: Add Collisions — Now watch what happens!');
     divStageIndicator.style('color', '#88ffbb');
   } else if (activeSpinStrength > 0) {

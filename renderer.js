@@ -158,7 +158,7 @@ function drawSimulation() {
   // ------------------------------------------------------------------
   // 9. Flatness line graph overlay (bottom-left)
   // ------------------------------------------------------------------
-  drawFlatnessGraph();
+  if (showFlatnessGraph) drawFlatnessGraph();
 }
 
 // ---------------------------------------------------------------------------
