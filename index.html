@@ -34,6 +34,48 @@
       flex-direction: column;
       align-items: center;
     }
+
+    /* Cross-browser range slider track styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      height: 20px;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 4px;
+      background: #555;
+      border-radius: 2px;
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 4px;
+      background: #555;
+      border-radius: 2px;
+      border: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      background: #aac;
+      border-radius: 50%;
+      border: none;
+      margin-top: -5px;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      background: #aac;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>

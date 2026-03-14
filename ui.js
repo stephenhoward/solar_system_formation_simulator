@@ -16,6 +16,12 @@ let labelStarMass;
 let labelSpin;
 let labelSpeed;
 
+// Pending indicator spans (positioned below each control group)
+let pendingParticleCount;
+let pendingStarMass;
+let pendingSpin;
+let pendingSpeed;
+
 // Readout references
 let spanParticlesRemaining;
 let spanElapsedTime;
@@ -38,13 +44,27 @@ function makeLabel(text) {
 }
 
 function makeControlGroup(labelEl, inputEl) {
-  let group = createDiv('');
-  group.style('display', 'flex');
-  group.style('align-items', 'center');
-  group.style('gap', '6px');
-  labelEl.parent(group);
-  inputEl.parent(group);
-  return group;
+  let outer = createDiv('');
+  outer.style('display', 'flex');
+  outer.style('flex-direction', 'column');
+
+  let row = createDiv('');
+  row.style('display', 'flex');
+  row.style('align-items', 'center');
+  row.style('gap', '6px');
+  labelEl.parent(row);
+  inputEl.parent(row);
+  row.parent(outer);
+
+  let pending = createSpan('');
+  pending.style('color', '#ffcc44');
+  pending.style('font-family', "'Courier New', Courier, monospace");
+  pending.style('font-size', '10px');
+  pending.style('height', '14px');
+  pending.style('line-height', '14px');
+  pending.parent(outer);
+
+  return { group: outer, pending: pending };
 }
 
 // ── setupUI ───────────────────────────────────────────────────────────────────
@@ -79,28 +99,36 @@ function setupUI() {
   sliderParticleCount = createSlider(50, 400, 200, 1);
   sliderParticleCount.style('width', '110px');
   sliderParticleCount.style('cursor', 'pointer');
-  makeControlGroup(labelParticleCount, sliderParticleCount).parent(controlsRow);
+  let pcGroup = makeControlGroup(labelParticleCount, sliderParticleCount);
+  pendingParticleCount = pcGroup.pending;
+  pcGroup.group.parent(controlsRow);
 
   // Star Mass
   labelStarMass = makeLabel('Star Mass: 2000');
   sliderStarMass = createSlider(500, 5000, 2000, 100);
   sliderStarMass.style('width', '110px');
   sliderStarMass.style('cursor', 'pointer');
-  makeControlGroup(labelStarMass, sliderStarMass).parent(controlsRow);
+  let smGroup = makeControlGroup(labelStarMass, sliderStarMass);
+  pendingStarMass = smGroup.pending;
+  smGroup.group.parent(controlsRow);
 
   // Initial Spin
   labelSpin = makeLabel('Spin: 0.0');
   sliderSpin = createSlider(0, 2.0, 0, 0.1);
   sliderSpin.style('width', '100px');
   sliderSpin.style('cursor', 'pointer');
-  makeControlGroup(labelSpin, sliderSpin).parent(controlsRow);
+  let spGroup = makeControlGroup(labelSpin, sliderSpin);
+  pendingSpin = spGroup.pending;
+  spGroup.group.parent(controlsRow);
 
   // Speed
   labelSpeed = makeLabel('Speed: 1.0');
   sliderSpeed = createSlider(0.1, 3.0, 1.0, 0.1);
   sliderSpeed.style('width', '100px');
   sliderSpeed.style('cursor', 'pointer');
-  makeControlGroup(labelSpeed, sliderSpeed).parent(controlsRow);
+  let sdGroup = makeControlGroup(labelSpeed, sliderSpeed);
+  pendingSpeed = sdGroup.pending;
+  sdGroup.group.parent(controlsRow);
 
   // Collisions checkbox — grouped with label
   divCollisionGroup = createDiv('');
@@ -161,17 +189,6 @@ function setupUI() {
   spanElapsedTime.parent(readoutRow);
 }
 
-// ── Pending indicator helper ──────────────────────────────────────────────────
-// Returns a styled HTML suffix when the slider value differs from the active
-// (running) value. Otherwise returns an empty string.
-
-function pendingHint(sliderVal, activeVal) {
-  if (sliderVal !== activeVal) {
-    return ' <span style="color:#ffcc44;font-size:10px">→ pending</span>';
-  }
-  return '';
-}
-
 // ── drawUI ────────────────────────────────────────────────────────────────────
 
 function drawUI() {
@@ -179,19 +196,23 @@ function drawUI() {
 
   // Particle count — pending until reset
   let countVal = sliderParticleCount.value();
-  labelParticleCount.html('Particles: ' + countVal + pendingHint(countVal, activeParticleCount));
+  labelParticleCount.html('Particles: ' + countVal);
+  pendingParticleCount.html(countVal !== activeParticleCount ? '→ pending' : '');
 
   // Star mass — pending until reset
   let massVal = sliderStarMass.value();
-  labelStarMass.html('Star Mass: ' + massVal + pendingHint(massVal, activeStarMass));
+  labelStarMass.html('Star Mass: ' + massVal);
+  pendingStarMass.html(massVal !== activeStarMass ? '→ pending' : '');
 
   // Spin — pending until reset
   let spinVal = parseFloat(sliderSpin.value());
-  labelSpin.html('Spin: ' + spinVal.toFixed(1) + pendingHint(parseFloat(spinVal.toFixed(1)), parseFloat(activeSpinStrength.toFixed(1))));
+  labelSpin.html('Spin: ' + spinVal.toFixed(1));
+  pendingSpin.html(parseFloat(spinVal.toFixed(1)) !== parseFloat(activeSpinStrength.toFixed(1)) ? '→ pending' : '');
 
   // Speed — pending until reset
   let speedVal = parseFloat(sliderSpeed.value());
-  labelSpeed.html('Speed: ' + speedVal.toFixed(1) + pendingHint(parseFloat(speedVal.toFixed(1)), parseFloat(activeSimulationSpeed.toFixed(1))));
+  labelSpeed.html('Speed: ' + speedVal.toFixed(1));
+  pendingSpeed.html(parseFloat(speedVal.toFixed(1)) !== parseFloat(activeSimulationSpeed.toFixed(1)) ? '→ pending' : '');
 
   // Collisions checkbox — live update (not a slider, stays immediate)
   let collisionsOn = checkboxCollisions.checked();
