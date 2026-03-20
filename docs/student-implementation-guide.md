@@ -320,9 +320,7 @@ Collisions + spin → **flat disk**.
 
 ### A note on "collisions" vs. reality
 
-In our simulation, particles lose energy by crashing into each other. In a real gas cloud, the same thing happens at the molecular level — gas molecules collide, convert kinetic energy into heat, and then **radiate that heat away** as infrared light. The key isn't "collisions" specifically — it's that the system can **lose energy** while conserving angular momentum. Any mechanism that removes kinetic energy will cause flattening. Physicists call this **dissipation**.
-
-That's why dark matter halos around galaxies stay spherical — dark matter particles pass right through each other and can't radiate, so they never lose energy and never flatten. Gas in the same galaxy *does* flatten into a disk because it can radiate. Our simulation models this by using particle collisions as a stand-in for all forms of energy dissipation.
+In our simulation, particles lose energy by crashing into each other. In a real gas cloud, the same thing happens at the molecular level — gas molecules collide, convert kinetic energy into heat, and then **radiate that heat away** as infrared light. The key isn't "collisions" specifically — it's that the system can **lose energy** while conserving angular momentum. Any mechanism that removes kinetic energy will cause flattening. Physicists call this **dissipation**. Our simulation models this by using particle collisions as a stand-in for all forms of energy dissipation.
 
 This is the same physics that creates Saturn's rings, the Milky Way's disk, and the accretion disks around black holes. You just simulated it.
 
