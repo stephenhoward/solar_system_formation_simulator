@@ -167,19 +167,19 @@ function drawSimulation() {
 // ---------------------------------------------------------------------------
 // drawFlatnessGraph()
 // Renders a rolling line graph of flatness samples in the bottom-left corner.
-// Y-axis: 0 (flat disk) at bottom → 0.70 (sphere) at top.
+// Y-axis: 0 (flat disk) at bottom → 0.70 (sphere) at top. Labeled "Roundness".
 // ---------------------------------------------------------------------------
 function drawFlatnessGraph() {
-  const GX = 14;          // graph left edge x
+  const GX = 50;          // graph left edge x (room for axis labels)
   const GY = 475;         // graph top edge y
-  const GW = 220;         // graph width
+  const GW = 440;         // graph width
   const GH = 60;          // graph height
   const Y_MAX = 0.70;     // max flatness value on y-axis
 
   // Semi-transparent background
   noStroke();
   fill(10, 10, 20, 180);
-  rect(GX - 4, GY - 16, GW + 8, GH + 24, 4);
+  rect(GX - 44, GY - 16, GW + 48, GH + 24, 4);
 
   // Title
   fill(180, 180, 200);
@@ -189,26 +189,26 @@ function drawFlatnessGraph() {
   let fLabel = (typeof currentFlatness !== 'undefined' && typeof particles !== 'undefined' && particles.length >= 20)
     ? currentFlatness.toFixed(2)
     : '—';
-  text('Flatness: ' + fLabel, GX, GY - 3);
+  text('Roundness: ' + fLabel, GX - 40, GY - 3);
 
   // Y-axis reference lines and labels
-  textSize(8);
+  textSize(9);
   textAlign(RIGHT, CENTER);
-  fill(100, 100, 120);
+  fill(140, 140, 160);
 
   // 0.70 line (top)
   stroke(60, 60, 80);
   strokeWeight(0.5);
   line(GX, GY, GX + GW, GY);
   noStroke();
-  text('0.70', GX - 3, GY);
+  text('Sphere', GX - 5, GY);
 
   // 0 line (bottom)
   stroke(60, 60, 80);
   strokeWeight(0.5);
   line(GX, GY + GH, GX + GW, GY + GH);
   noStroke();
-  text('0', GX - 3, GY + GH);
+  text('Disk', GX - 5, GY + GH);
 
   // Mid line (0.375) — subtle
   let midY = GY + GH * 0.5;

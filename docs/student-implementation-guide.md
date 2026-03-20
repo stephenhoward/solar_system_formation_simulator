@@ -228,9 +228,9 @@ In JavaScript, `Math.abs()` gives absolute value and `Math.sqrt()` gives square 
 
 ### Run It
 
-The flatness graph in the readouts should now show a real value. Make sure the spin slider is set above zero (try 1.0) so the cloud is orbiting, then hit Reset to get a fresh cloud. Right after the cloud appears, check the flatness number — it should start around 0.5–0.7 (the theoretical value for a perfect sphere is 2/π ≈ 0.64, but with only 200 particles there's some randomness). You'll notice the value drifts downward as the simulation runs — that's because gravity is pulling particles inward and some get absorbed by the star, which changes the shape. The important thing is that it stays well above zero. The cloud isn't becoming a disk — it's just getting stirred up by gravity.
+The roundness graph in the readouts should now show a real value. Make sure the spin slider is set above zero (try 1.0) so the cloud is orbiting, then hit Reset to get a fresh cloud. Right after the cloud appears, check the roundness number — it should start around 0.5–0.7 (the theoretical value for a perfect sphere is 2/π ≈ 0.64, but with only 200 particles there's some randomness). You'll notice the value drifts downward as the simulation runs — that's because gravity is pulling particles inward and some get absorbed by the star, which changes the shape. The important thing is that it stays well above zero. The cloud isn't becoming a disk — it's just getting stirred up by gravity.
 
-**This is your baseline.** The cloud is roughly spherical, not flat. In the next function, you'll watch the flatness drop *dramatically* — down to around 0.1 or below.
+**This is your baseline.** The cloud is roughly spherical, not flat. In the next function, you'll watch the roundness drop *dramatically* — down to around 0.1 or below.
 
 ---
 
@@ -294,11 +294,11 @@ The simulation handles sticking, bouncing, and sweep-up: your `applyCollision` f
 
 Implement the function, then **toggle collisions ON** in the controls.
 
-Watch the side view AND the flatness meter. This is the money shot.
+Watch the side view AND the roundness meter. This is the money shot.
 
-The spherical cloud should visibly flatten over time. You'll see it compress in the z-direction while staying spread out in the x-y plane. The flatness number should drop from its starting value down to around 0.1 — a dramatic change from the spherical baseline.
+The spherical cloud should visibly flatten over time. You'll see it compress in the z-direction while staying spread out in the x-y plane. The roundness number should drop from its starting value down to around 0.1 — a dramatic change from the spherical baseline.
 
-**Experiment:** Hit Reset, then try it with collisions OFF first — the flatness stays around 0.6 (spherical). Now toggle collisions ON and watch the side view. The cloud compresses. The flatness drops. The cause-and-effect is unmistakable.
+**Experiment:** Hit Reset, then try it with collisions OFF first — the roundness stays around 0.6 (spherical). Now toggle collisions ON and watch the side view. The cloud compresses. The roundness drops. The cause-and-effect is unmistakable.
 
 **Experiment:** What happens with zero initial spin (set the slider to 0) but with collisions on? Does it still flatten? Why or why not? (Think about what happens if there's no net angular momentum to preserve.)
 
@@ -332,7 +332,7 @@ This is the same physics that creates Saturn's rings, the Milky Way's disk, and 
 
 **2. Maximum spin, collisions off.** Particles orbit forever without flattening. Why? (No energy dissipation means tilted orbits stay tilted.)
 
-**3. Very few particles (50) vs. many (400).** More particles = more collisions = faster flattening. Can you observe the difference in how quickly the flatness drops?
+**3. Very few particles (50) vs. many (400).** More particles = more collisions = faster flattening. Can you observe the difference in how quickly the roundness drops?
 
 **4. Huge star mass.** Particles orbit faster. Does the disk form faster or slower?
 

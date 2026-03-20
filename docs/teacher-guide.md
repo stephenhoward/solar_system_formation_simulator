@@ -70,14 +70,14 @@ This is the crucial surprise of the lesson. Rotation gives the system an axis, b
 
 ### Stage 3: Measuring Flatness
 
-**What the student does:** Implements a flatness measurement (the third function). A graph appears showing how flat or round the cloud is over time.
+**What the student does:** Implements a flatness measurement (the third function). A "Roundness" graph appears showing how spherical or disk-like the cloud is over time.
 
-**What they see:** The flatness reading stays around 0.6–0.65 (meaning roughly spherical) and doesn't drop.
+**What they see:** The roundness reading stays around 0.6–0.65 (meaning roughly spherical) and doesn't drop.
 
 **What this teaches:** Before running the key experiment, the student builds a measurement tool. This is how real science works — you need a way to **quantify** your observations before you can draw conclusions. "It looks kinda flatter" isn't science; a number that changes from 0.64 to 0.05 is.
 
 **Questions to ask:**
-- "The graph shows a number near 0.64. A flat disk would read close to 0. What does 0.64 tell us?"
+- "The roundness graph shows a number near 0.64. A flat disk would read close to 0. What does 0.64 tell us?"
 - "Make a prediction: what do you think will happen to this number in the next step?"
 
 ---
@@ -86,7 +86,7 @@ This is the crucial surprise of the lesson. Rotation gives the system an axis, b
 
 **What the student does:** Implements inelastic collision merging (the fourth function), then toggles the "Collisions" checkbox ON.
 
-**What they see:** The cloud **visibly compresses** in the side view. The flatness graph drops from ~0.64 toward zero. A disk forms.
+**What they see:** The cloud **visibly compresses** in the side view. The roundness graph drops from ~0.64 toward zero. A disk forms.
 
 **What this teaches:** This is the core of the lesson. When particles on differently tilted orbits crash into each other:
 

@@ -154,7 +154,7 @@ Controls (left to right):
 6. **Reset** — button, regenerates cloud with current slider values
 
 **Readout panel** (below or beside controls):
-- **Flatness**: a horizontal bar that shows the height-to-width ratio
+- **Roundness**: a horizontal bar that shows the height-to-width ratio
   - Starts near 0.6–0.65 (sphere) and drops toward 0 (disk)
   - Color-code: red when spherical (>0.5), yellow (0.2-0.5), green when flat (<0.2)
   - Show numeric value next to bar
@@ -529,7 +529,7 @@ Before considering the scaffolding complete:
 - [ ] Side view clearly shows vertical (z) spread; top view clearly shows orbital (x-y) motion
 - [ ] Collisions toggle works and is visually obvious (highlighted when on)
 - [ ] Reset button regenerates the cloud with current slider values
-- [ ] Flatness readout updates in real-time
+- [ ] Roundness readout updates in real-time
 - [ ] Stage indicator text changes based on slider/toggle state
 - [ ] Performance is smooth with 200 particles
 - [ ] All four TODO functions in physics.js are called from the scaffolding
