@@ -167,14 +167,14 @@ function drawSimulation() {
 // ---------------------------------------------------------------------------
 // drawFlatnessGraph()
 // Renders a rolling line graph of flatness samples in the bottom-left corner.
-// Y-axis: 0 (flat disk) at bottom → 0.75 (sphere) at top.
+// Y-axis: 0 (flat disk) at bottom → 0.70 (sphere) at top.
 // ---------------------------------------------------------------------------
 function drawFlatnessGraph() {
   const GX = 14;          // graph left edge x
   const GY = 475;         // graph top edge y
   const GW = 220;         // graph width
   const GH = 60;          // graph height
-  const Y_MAX = 0.75;     // max flatness value on y-axis
+  const Y_MAX = 0.70;     // max flatness value on y-axis
 
   // Semi-transparent background
   noStroke();
@@ -196,12 +196,12 @@ function drawFlatnessGraph() {
   textAlign(RIGHT, CENTER);
   fill(100, 100, 120);
 
-  // 0.75 line (top)
+  // 0.70 line (top)
   stroke(60, 60, 80);
   strokeWeight(0.5);
   line(GX, GY, GX + GW, GY);
   noStroke();
-  text('0.75', GX - 3, GY);
+  text('0.70', GX - 3, GY);
 
   // 0 line (bottom)
   stroke(60, 60, 80);

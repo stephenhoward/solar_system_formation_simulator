@@ -37,7 +37,7 @@ These return dummy values by default so the sim runs before student implementati
 
 1. `calculateGravity(particle, star)` → `{ fx, fy, fz }` — Newton's law with softening (ε=5)
 2. `initializeCloud(count, radius, spinStrength, starMass)` → `Particle[]` — spherical cloud with Keplerian z-axis rotation
-3. `measureFlatness(particles)` → ratio 0 (disk) to ~0.75 (sphere) — quantitative tool before the payoff
+3. `measureFlatness(particles)` → ratio 0 (disk) to ~0.64 (sphere) — quantitative tool before the payoff
 4. `applyCollision(p1, p2)` — inelastic merge, modifies p1 in place, updates radius
 
 ### Rendering

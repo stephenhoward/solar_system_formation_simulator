@@ -138,12 +138,12 @@ A particle at position (x, y) needs a velocity perpendicular to its position to 
 
 ```
 distFromStar = √(x² + y² + z²) + 0.01
-orbitalSpeed = spinStrength × √(starMass / distFromStar)
+orbitalSpeed = spinStrength × (distFromAxis / distFromStar) × √(starMass / distFromStar)
 ```
 
 The `+ 0.01` prevents dividing by zero. `starMass` is passed into the function as the 4th parameter.
 
-The `√(starMass / distFromStar)` part is Newton's gravity in action: inner particles orbit *faster* than outer ones — just like Mercury zips around the Sun faster than Neptune. The `spinStrength` parameter (from the slider) scales the overall spin. At `spinStrength = 1.0`, particles are on roughly circular orbits. Below 1.0, they'll fall inward on elliptical paths. Above ~1.4, outer particles will escape entirely.
+The `√(starMass / distFromStar)` part is Newton's gravity in action: inner particles orbit *faster* than outer ones — just like Mercury zips around the Sun faster than Neptune. The `(distFromAxis / distFromStar)` factor corrects for particles above or below the midplane — a particle high above the disk only needs enough speed to orbit at its horizontal distance, not its full 3D distance from the star. The `spinStrength` parameter (from the slider) scales the overall spin. At `spinStrength = 1.0`, particles are on roughly circular orbits. Below 1.0, they'll fall inward on elliptical paths. Above ~1.4, outer particles will escape entirely.
 
 We use the full 3D distance from the star for the **speed**, but we apply that speed in the x-y plane using the cylindrical distance from the z-axis for the **direction**:
 
@@ -200,7 +200,7 @@ where:
 
 Why weight by mass? Because the structure of a solar system is defined by where the **mass** is, not where every tiny speck is. A few lightweight particles flying around in wild orbits don't make the disk less flat — what matters is whether the heavy stuff has settled into a plane. This is how real astrophysicists measure disk structure too.
 
-If the ratio is around 0.7–0.8, the cloud is roughly spherical (it's not exactly 1.0 because of how sphere geometry works — the average |z| is naturally a bit smaller than the average horizontal distance). If the ratio is near 0, it's a flat disk.
+If the ratio is around 0.6–0.65, the cloud is roughly spherical (it's not exactly 1.0 because of how sphere geometry works — the average |z| is naturally a bit smaller than the average horizontal distance; the exact value for a perfect sphere is 2/π ≈ 0.64). If the ratio is near 0, it's a flat disk.
 
 ### The Math You Need
 
@@ -228,7 +228,7 @@ In JavaScript, `Math.abs()` gives absolute value and `Math.sqrt()` gives square 
 
 ### Run It
 
-The flatness bar in the readouts should now show a real value. Run the simulation with the current settings — the number should hover around 0.7–0.8 (roughly spherical), confirming that gravity and rotation alone don't flatten anything.
+The flatness graph in the readouts should now show a real value. Run the simulation with the current settings — the number should hover around 0.6–0.65 (roughly spherical), confirming that gravity and rotation alone don't flatten anything.
 
 **This is your baseline measurement.** Remember this number. In the next function, you'll watch it change dramatically.
 
@@ -296,9 +296,9 @@ Implement the function, then **toggle collisions ON** in the controls.
 
 Watch the side view AND the flatness meter. This is the money shot.
 
-The spherical cloud should visibly flatten over time. You'll see it compress in the z-direction while staying spread out in the x-y plane. The flatness number should start dropping from ~0.75 toward zero.
+The spherical cloud should visibly flatten over time. You'll see it compress in the z-direction while staying spread out in the x-y plane. The flatness number should start dropping from ~0.64 toward zero.
 
-**Experiment:** Hit Reset, then try it with collisions OFF first — the flatness stays at ~0.75 (spherical). Now toggle collisions ON and watch the side view. The cloud compresses. The flatness drops. The cause-and-effect is unmistakable.
+**Experiment:** Hit Reset, then try it with collisions OFF first — the flatness stays around 0.6 (spherical). Now toggle collisions ON and watch the side view. The cloud compresses. The flatness drops. The cause-and-effect is unmistakable.
 
 **Experiment:** What happens with zero initial spin (set the slider to 0) but with collisions on? Does it still flatten? Why or why not? (Think about what happens if there's no net angular momentum to preserve.)
 
@@ -317,6 +317,12 @@ So why is every solar system flat? Three ingredients:
 No collisions → stays round.
 No spin → collapses to the center.
 Collisions + spin → **flat disk**.
+
+### A note on "collisions" vs. reality
+
+In our simulation, particles lose energy by crashing into each other. In a real gas cloud, the same thing happens at the molecular level — gas molecules collide, convert kinetic energy into heat, and then **radiate that heat away** as infrared light. The key isn't "collisions" specifically — it's that the system can **lose energy** while conserving angular momentum. Any mechanism that removes kinetic energy will cause flattening. Physicists call this **dissipation**.
+
+That's why dark matter halos around galaxies stay spherical — dark matter particles pass right through each other and can't radiate, so they never lose energy and never flatten. Gas in the same galaxy *does* flatten into a disk because it can radiate. Our simulation models this by using particle collisions as a stand-in for all forms of energy dissipation.
 
 This is the same physics that creates Saturn's rings, the Milky Way's disk, and the accretion disks around black holes. You just simulated it.
 

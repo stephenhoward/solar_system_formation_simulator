@@ -8,7 +8,7 @@ let collisionsEnabled = false;
 let isPaused = true;
 let simulationStarted = false;
 let elapsedTime = 0;
-let currentFlatness = 0.75;
+let currentFlatness = 0.64;
 
 // Flatness graph — rolling sample buffer
 let flatnessSamples = [];

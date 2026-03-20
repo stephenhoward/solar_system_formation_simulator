@@ -155,7 +155,7 @@ Controls (left to right):
 
 **Readout panel** (below or beside controls):
 - **Flatness**: a horizontal bar that shows the height-to-width ratio
-  - Starts near 0.7–0.8 (sphere) and drops toward 0 (disk)
+  - Starts near 0.6–0.65 (sphere) and drops toward 0 (disk)
   - Color-code: red when spherical (>0.5), yellow (0.2-0.5), green when flat (<0.2)
   - Show numeric value next to bar
 - **Particles remaining**: simple count (particles get absorbed by star or escape)
@@ -287,10 +287,13 @@ function calculateGravity(particle, star) {
 // The orbital speed depends on distance from the star:
 //
 //   distFromStar = √(x² + y² + z²) + 0.01
-//   orbitalSpeed = spinStrength × √(starMass / distFromStar)
+//   orbitalSpeed = spinStrength × (distFromAxis / distFromStar) × √(starMass / distFromStar)
 //
 // This follows from Newton's law of gravity — inner particles
 // orbit FASTER than outer ones, just like Mercury vs Neptune.
+// The (distFromAxis / distFromStar) factor adjusts the speed
+// for particles far above/below the midplane so they orbit
+// stably rather than flying outward.
 // spinStrength scales it: 0 = no spin, 1 ≈ circular orbits,
 // >1.4 = particles escape.
 //
@@ -400,18 +403,18 @@ function _placeholderCloud(count, radius) {
 // positive and negative z would cancel to zero even in a sphere.
 //
 // Results:
-//   Sphere → ratio ≈ 0.7–0.8
+//   Sphere → ratio ≈ 0.6–0.65
 //   Flat disk → ratio → 0
 //
-// (A sphere gives ~0.75, not 1.0, because of how sphere
+// (A sphere gives ~0.64, not 1.0, because of how sphere
 // geometry distributes points — average |z| is naturally
-// smaller than average √(x²+y²).)
+// smaller than average √(x²+y²). The exact value is 2/π.)
 //
 // JAVASCRIPT YOU'LL NEED:
 //   Math.abs(x) — absolute value
 //   Math.sqrt(x) — square root
 //
-// YOUR TASK: Return a number. ~0.75 = sphere, ~0 = flat disk.
+// YOUR TASK: Return a number. ~0.64 = sphere, ~0 = flat disk.
 // Implement this BEFORE Function 4 so you can watch the
 // flatness meter respond when you enable collisions!
 // ============================================================
@@ -431,7 +434,7 @@ function measureFlatness(particles) {
   // TODO: Return the ratio. Add a tiny number (like 0.01) to
   // the denominator to prevent division by zero.
 
-  return 0.75;  // ← Replace this! (0.75 is roughly what a sphere gives)
+  return 0.64;  // ← Replace this! (0.64 is roughly what a sphere gives)
 }
 
 
@@ -505,7 +508,7 @@ function applyCollision(p1, p2) {
 
 2. **Performance**: At 400 particles with O(N²) collision checks, we need the loop to be tight. Keep drawing simple. If frame rate drops below 30fps, the simulation speed should auto-reduce.
 
-3. **The placeholder code in physics.js**: The functions return dummy values (zero forces, flatness of 0.75) so the simulation runs even before the student writes anything — particles just sit there. The `initializeCloud` function has a `USE_PLACEHOLDER` boolean the student flips to `false`; this is more explicit than a bare `return` statement that could confuse a student unfamiliar with early-return patterns.
+3. **The placeholder code in physics.js**: The functions return dummy values (zero forces, flatness of 0.64) so the simulation runs even before the student writes anything — particles just sit there. The `initializeCloud` function has a `USE_PLACEHOLDER` boolean the student flips to `false`; this is more explicit than a bare `return` statement that could confuse a student unfamiliar with early-return patterns.
 
 4. **Scale**: The simulation space is roughly -300 to +300 in each axis. The star is at origin. Cloud radius is always 200, hardcoded in the `sketch.js` call to `initializeCloud` (not a slider — keeping the UI simple). The function receives it as the `radius` parameter.
 
