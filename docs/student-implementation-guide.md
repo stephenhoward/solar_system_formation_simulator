@@ -228,9 +228,9 @@ In JavaScript, `Math.abs()` gives absolute value and `Math.sqrt()` gives square 
 
 ### Run It
 
-The flatness graph in the readouts should now show a real value. Run the simulation with the current settings — the number should hover around 0.6–0.65 (roughly spherical), confirming that gravity and rotation alone don't flatten anything.
+The flatness graph in the readouts should now show a real value. Make sure the spin slider is set above zero (try 1.0) so the cloud is orbiting, then hit Reset to get a fresh cloud. Right after the cloud appears, check the flatness number — it should start around 0.5–0.7 (the theoretical value for a perfect sphere is 2/π ≈ 0.64, but with only 200 particles there's some randomness). You'll notice the value drifts downward as the simulation runs — that's because gravity is pulling particles inward and some get absorbed by the star, which changes the shape. The important thing is that it stays well above zero. The cloud isn't becoming a disk — it's just getting stirred up by gravity.
 
-**This is your baseline measurement.** Remember this number. In the next function, you'll watch it change dramatically.
+**This is your baseline.** The cloud is roughly spherical, not flat. In the next function, you'll watch the flatness drop *dramatically* — down to around 0.1 or below.
 
 ---
 
@@ -296,7 +296,7 @@ Implement the function, then **toggle collisions ON** in the controls.
 
 Watch the side view AND the flatness meter. This is the money shot.
 
-The spherical cloud should visibly flatten over time. You'll see it compress in the z-direction while staying spread out in the x-y plane. The flatness number should start dropping from ~0.64 toward zero.
+The spherical cloud should visibly flatten over time. You'll see it compress in the z-direction while staying spread out in the x-y plane. The flatness number should drop from its starting value down to around 0.1 — a dramatic change from the spherical baseline.
 
 **Experiment:** Hit Reset, then try it with collisions OFF first — the flatness stays around 0.6 (spherical). Now toggle collisions ON and watch the side view. The cloud compresses. The flatness drops. The cause-and-effect is unmistakable.
 
