@@ -47,8 +47,8 @@ function _detectCloud() {
 function _detectFlatness() {
   let flat = [], tall = [];
   for (let i = 0; i < 10; i++) {
-    flat.push({ x: (i + 1) * 20, y: 0, z: 0 });
-    tall.push({ x: 10, y: 0, z: (i - 5) * 40 });
+    flat.push({ x: (i + 1) * 20, y: 0, z: 0, mass: 1 });
+    tall.push({ x: 10, y: 0, z: (i - 5) * 40, mass: 1 });
   }
   return measureFlatness(flat) !== measureFlatness(tall);
 }
@@ -125,11 +125,18 @@ function draw() {
     });
 
     // Collision detection — O(N²), iterate backwards to safely splice
-    // Two outcomes based on relative speed:
-    //   Low relative speed  → merge (student's applyCollision)
-    //   High relative speed → damped bounce (lose energy, deflect)
+    //
+    // Real dust grains in protoplanetary disks have three collision
+    // regimes depending on relative speed (lab-confirmed):
+    //   Low speed  → sticking (grains merge and grow)
+    //   Mid speed  → bouncing (inelastic, energy lost, no growth)
+    //   High speed → fragmentation (grains shatter — not modeled here)
+    // Mass ratio also matters: a large grain sweeps up a small one
+    // even at high speed ("sweep-up growth"), bypassing the bouncing
+    // barrier. We model sticking, bouncing, and sweep-up:
     const COLLISION_DIST = 15;
-    const MERGE_SPEED = 3.0;       // relative speed below this → merge
+    const MERGE_SPEED = 3.0;       // relative speed below this → merge (sticking)
+    const SWEEP_UP_RATIO = 3.0;    // mass ratio above this → large absorbs small
     const RESTITUTION = 0.4;       // bounce keeps 40% of relative velocity
 
     if (collisionsEnabled) {
@@ -149,9 +156,10 @@ function draw() {
             let rvy = p1.vy - p2.vy;
             let rvz = p1.vz - p2.vz;
             let relSpeed = Math.sqrt(rvx * rvx + rvy * rvy + rvz * rvz);
+            let massRatio = Math.max(p1.mass, p2.mass) / Math.min(p1.mass, p2.mass);
 
-            if (relSpeed < MERGE_SPEED) {
-              // Slow approach → merge (student's function)
+            if (relSpeed < MERGE_SPEED || massRatio > SWEEP_UP_RATIO) {
+              // Slow approach or large particle sweeping up small one → merge
               applyCollision(p1, p2);
               p1.flashTimer = 12;
               particles.splice(j, 1);

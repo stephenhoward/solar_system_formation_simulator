@@ -103,15 +103,18 @@ function calculateGravity(particle, star) {
 // ADDING ORBITAL ROTATION:
 // For a particle at position (x, y), the velocity for a circular
 // orbit around the z-axis is perpendicular to its position.
-// The orbital speed depends on distance from the axis:
+// The orbital speed depends on distance from the star:
 //
-//   orbitalSpeed = spinStrength × √(starMass / distFromAxis)
+//   distFromStar = √(x² + y² + z²) + 0.01
+//   orbitalSpeed = spinStrength × √(starMass / distFromStar)
 //
-// This is Kepler's law — inner particles orbit FASTER than outer
-// ones, just like Mercury vs Neptune. spinStrength scales it:
-// 0 = no spin, 1 ≈ circular orbits, >1.4 = particles escape.
+// This follows from Newton's law of gravity — inner particles
+// orbit FASTER than outer ones, just like Mercury vs Neptune.
+// spinStrength scales it: 0 = no spin, 1 ≈ circular orbits,
+// >1.4 = particles escape.
 //
-// Apply it perpendicular to position:
+// Apply it perpendicular to position in the x-y plane:
+//   distFromAxis = √(x² + y²) + 0.01
 //   vx = (-y / distFromAxis) × orbitalSpeed
 //   vy = ( x / distFromAxis) × orbitalSpeed
 //   vz = 0
@@ -119,8 +122,10 @@ function calculateGravity(particle, star) {
 // (Dividing by distFromAxis makes it a unit direction vector.
 // The negative y for vx gives counter-clockwise rotation.)
 //
-// Add a tiny value (0.01) to distFromAxis to avoid division
-// by zero for particles right on the z-axis.
+// distFromAxis is used for the velocity DIRECTION (perpendicular
+// to position in the x-y plane), while distFromStar is used for
+// the orbital SPEED (which depends on how far you are from the
+// star's gravity).
 //
 // Also add small random noise (±1.5) to all velocity components
 // so the cloud has realistic turbulence.
@@ -147,13 +152,14 @@ function initializeCloud(count, radius, spinStrength, starMass) {
     // Use the three tricks: random theta, acos trick for phi,
     // cube root trick for radius. Then convert to x, y, z.
 
-    // TODO: Calculate this particle's distance from the z-axis
-    // (how far it is from the center in the x-y plane only).
-    // Add 0.01 to avoid dividing by zero.
+    // TODO: Calculate this particle's distance from the star
+    // (the full 3D distance: √(x² + y² + z²) + 0.01).
+    // Also calculate distance from the z-axis (√(x² + y²) + 0.01)
+    // — you'll need this for the velocity direction.
 
-    // TODO: Calculate the orbital speed at this distance using
-    // the Kepler formula above, then apply it perpendicular
-    // to the particle's position.
+    // TODO: Calculate the orbital speed using distFromStar,
+    // then apply it perpendicular to the particle's x-y position
+    // using distFromAxis for the direction.
 
     // TODO: Add small random noise to vx, vy, and vz.
     // For each: += (Math.random() - 0.5) * 1.5
@@ -192,10 +198,23 @@ function _placeholderCloud(count, radius) {
 // A sphere has equal spread in all directions. A disk has lots
 // of spread horizontally but almost none vertically.
 //
-// A good measure:
-//   ratio = (average |z|) / (average horizontal distance)
+// A good measure (mass-weighted):
+//   ratio = (mass-weighted avg |z|) / (mass-weighted avg horizontal dist)
 //
 // where horizontal distance = √(x² + y²).
+//
+// Why weight by mass? Because the structure of a solar system is
+// defined by where the MASS is, not where every tiny speck is.
+// A few lightweight particles in wild orbits don't make the disk
+// less flat — what matters is whether the heavy stuff has settled
+// into a plane. (This is how real astrophysicists measure it too.)
+//
+// For each particle, multiply its contribution by particle.mass:
+//   totalZ += particle.mass × |particle.z|
+//   totalH += particle.mass × √(particle.x² + particle.y²)
+//   totalMass += particle.mass
+//
+// Then divide by totalMass (not particle count) to get the averages.
 //
 // Use ABSOLUTE VALUE of z — particles above AND below should
 // both count as vertical spread. Without absolute value,
@@ -221,12 +240,14 @@ function _placeholderCloud(count, radius) {
 function measureFlatness(particles) {
   if (particles.length === 0) return 0;
 
-  // TODO: Loop through all particles. For each one, accumulate:
-  //   - the absolute value of its z coordinate
-  //   - its horizontal distance from the z-axis: √(x² + y²)
+  // TODO: Loop through all particles. For each one, accumulate
+  // three running totals, weighting each by the particle's mass:
+  //   - totalZ    += particle.mass × |particle.z|
+  //   - totalH    += particle.mass × √(particle.x² + particle.y²)
+  //   - totalMass += particle.mass
 
-  // TODO: Divide each total by the number of particles to get
-  // the averages.
+  // TODO: Divide totalZ and totalH by totalMass to get the
+  // mass-weighted averages.
 
   // TODO: Return the ratio. Add a tiny number (like 0.01) to
   // the denominator to prevent division by zero.

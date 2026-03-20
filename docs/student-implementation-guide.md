@@ -5,7 +5,7 @@
 
 ## The Mystery
 
-Look at our solar system from the side. All eight planets orbit in almost exactly the same flat plane. Saturn's rings are flat. The asteroid belt is flat. Galaxies are flat. Accretion disks around black holes are flat.
+Look at our solar system from the side. All eight planets orbit in almost exactly the same flat plane. Saturn's rings are flat. The asteroid belt is flat. Spiral galaxies like the Milky Way are flat. Accretion disks around black holes are flat.
 
 But gas clouds in space start out as **spheres** — big puffy blobs with no preferred direction. So how does a round cloud turn into a flat disk?
 
@@ -134,26 +134,27 @@ In p5.js, you can use `Math.sin`, `Math.cos`, and the constants `TWO_PI` and `PI
 
 **Adding orbital rotation around the z-axis:**
 
-A particle at position (x, y) needs a velocity perpendicular to its position to orbit the star. The speed of a circular orbit depends on how far the particle is from the center — this is Kepler's third law in action:
+A particle at position (x, y) needs a velocity perpendicular to its position to orbit the star. The speed of a circular orbit depends on how far the particle is from the star — this follows from Newton's law of gravity:
+
+```
+distFromStar = √(x² + y² + z²) + 0.01
+orbitalSpeed = spinStrength × √(starMass / distFromStar)
+```
+
+The `+ 0.01` prevents dividing by zero. `starMass` is passed into the function as the 4th parameter.
+
+The `√(starMass / distFromStar)` part is Newton's gravity in action: inner particles orbit *faster* than outer ones — just like Mercury zips around the Sun faster than Neptune. The `spinStrength` parameter (from the slider) scales the overall spin. At `spinStrength = 1.0`, particles are on roughly circular orbits. Below 1.0, they'll fall inward on elliptical paths. Above ~1.4, outer particles will escape entirely.
+
+We use the full 3D distance from the star for the **speed**, but we apply that speed in the x-y plane using the cylindrical distance from the z-axis for the **direction**:
 
 ```
 distFromAxis = √(x² + y²) + 0.01
-orbitalSpeed = spinStrength × √(starMass / distFromAxis)
-```
-
-The `+ 0.01` prevents dividing by zero for particles right on the z-axis. `starMass` is passed into the function as the 4th parameter.
-
-The `√(starMass / distFromAxis)` part is Kepler's law: inner particles orbit *faster* than outer ones — just like Mercury zips around the Sun faster than Neptune. The `spinStrength` parameter (from the slider) scales the overall spin. At `spinStrength = 1.0`, particles are on roughly circular orbits. Below 1.0, they'll fall inward on elliptical paths. Above ~1.4, outer particles will escape entirely.
-
-Apply the speed perpendicular to the particle's position:
-
-```
 vx = -y / distFromAxis × orbitalSpeed
 vy =  x / distFromAxis × orbitalSpeed
 vz =  0
 ```
 
-Why negative y for vx? Draw it on paper — if a particle is above the x-axis (positive y), it needs to move leftward (negative x direction) to orbit counter-clockwise. The `-y/distFromAxis` and `x/distFromAxis` parts create a unit vector perpendicular to the position.
+Why negative y for vx? Draw it on paper — if a particle is above the x-axis (positive y), it needs to move leftward (negative x direction) to orbit counter-clockwise. The `-y/distFromAxis` and `x/distFromAxis` parts create a unit vector perpendicular to the position in the x-y plane.
 
 **Adding random noise:**
 
@@ -190,36 +191,40 @@ Before we discover what flattens the cloud, let's build a tool to **measure** fl
 A sphere has equal spread in all directions. A disk has lots of horizontal spread but almost no vertical spread. So a good flatness measure is:
 
 ```
-flatness ratio = average vertical spread / average horizontal spread
+flatness ratio = mass-weighted average vertical spread / mass-weighted average horizontal spread
 ```
 
 where:
 - Vertical spread = |z| for each particle (absolute value, because particles above and below should both count as "spread out")
 - Horizontal spread = √(x² + y²) for each particle (distance from the z-axis)
 
+Why weight by mass? Because the structure of a solar system is defined by where the **mass** is, not where every tiny speck is. A few lightweight particles flying around in wild orbits don't make the disk less flat — what matters is whether the heavy stuff has settled into a plane. This is how real astrophysicists measure disk structure too.
+
 If the ratio is around 0.7–0.8, the cloud is roughly spherical (it's not exactly 1.0 because of how sphere geometry works — the average |z| is naturally a bit smaller than the average horizontal distance). If the ratio is near 0, it's a flat disk.
 
 ### The Math You Need
 
-Loop through all particles and accumulate two running totals:
+Loop through all particles and accumulate three running totals, weighting each particle's contribution by its mass:
 
 ```
 totalZ = 0
 totalH = 0
+totalMass = 0
 
 for each particle:
-    totalZ += |particle.z|                          (absolute value)
-    totalH += √(particle.x² + particle.y²)         (horizontal distance)
+    totalZ    += particle.mass × |particle.z|
+    totalH    += particle.mass × √(particle.x² + particle.y²)
+    totalMass += particle.mass
 
-averageZ = totalZ / number of particles
-averageH = totalH / number of particles
+averageZ = totalZ / totalMass
+averageH = totalH / totalMass
 
 ratio = averageZ / (averageH + 0.01)
 ```
 
 The `+ 0.01` prevents dividing by zero in the edge case where all particles are at the origin.
 
-In JavaScript, `Math.abs()` gives absolute value and `Math.sqrt()` gives square root.
+In JavaScript, `Math.abs()` gives absolute value and `Math.sqrt()` gives square root. Each particle has a `.mass` property you can use.
 
 ### Run It
 
@@ -268,6 +273,22 @@ new vz = (p1.mass × p1.vz + p2.mass × p2.vz) / totalMass
 This is just a weighted average — heavier particles contribute more to the final velocity.
 
 Update `p1` to become the merged particle: set its velocity and mass to the new values. Also update its visual radius so merged particles look bigger: `p1.radius = map(p1.mass, 0.5, 5, 1.5, 4)` (p5's `map()` function scales a value from one range to another). The scaffolding will remove `p2`.
+
+### What About Fast Collisions?
+
+You might notice that not every collision makes a particle disappear. Some particles flash and bounce off each other instead of merging. That's not a bug — it's real physics.
+
+Laboratory experiments with dust grains show that collision speed determines the outcome:
+
+- **Slow collisions → sticking.** The grains gently merge together. This is the function you just wrote.
+- **Fast collisions → bouncing.** The grains hit too hard to stick, so they bounce apart. They still lose energy (the bounce is inelastic), which still helps flatten the disk — but they don't grow.
+- **Very fast collisions → fragmentation.** The grains shatter into smaller pieces. (The simulation doesn't model this one.)
+
+There's one more rule: **mass matters.** If a large grain hits a small grain, the big one absorbs the small one regardless of speed — like throwing a pebble at a boulder. This is called **"sweep-up growth"** and you can see it in the simulation: once a particle has merged a few times and grown larger, it starts absorbing everything it touches.
+
+This leads to an unsolved problem in astrophysics called the **"bouncing barrier."** Equal-sized dust grains eventually start bouncing instead of sticking, so how do they ever get big enough to become planets? One leading theory is that a few lucky grains grow just large enough to start sweeping up smaller ones, and then they grow rapidly from there. That's an active area of research right now — you're looking at a real open question in science.
+
+The simulation handles sticking, bouncing, and sweep-up: your `applyCollision` function runs for mergers, and the scaffolding handles the bounces automatically.
 
 ### Run It
 
